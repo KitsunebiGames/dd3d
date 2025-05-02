@@ -1,0 +1,11 @@
+name "dd3d"
+description "Bindings to Direct3D APIs"
+authors "luna"
+copyright "Copyright © 2025, luna"
+license "BSL-1.0"
+
+dependency "nulib:win32" version="~>0.2.7"
+dependency "nulib:com" version="~>0.2.7"
+dependency "numem" version="~>1.1.1"
+
+targetPath "out/"
