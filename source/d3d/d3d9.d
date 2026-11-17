@@ -584,33 +584,32 @@ enum D3DSTATEBLOCKTYPE : int {
     D3DSBT_VERTEXSTATE   = 3, // capture vertex state
 }
 
-// The D3DVERTEXBLENDFLAGS type is used with D3DRS_VERTEXBLEND state.
-//
+/// The D3DVERTEXBLENDFLAGS type is used with D3DRS_VERTEXBLEND state.
 enum D3DVERTEXBLENDFLAGS : int {
-    D3DVBF_DISABLE  = 0,     // Disable vertex blending
-    D3DVBF_1WEIGHTS = 1,     // 2 matrix blending
-    D3DVBF_2WEIGHTS = 2,     // 3 matrix blending
-    D3DVBF_3WEIGHTS = 3,     // 4 matrix blending
-    D3DVBF_TWEENING = 255,   // blending using D3DRS_TWEENFACTOR
-    D3DVBF_0WEIGHTS = 256,   // one matrix is used with weight 1.0
+    D3DVBF_DISABLE  = 0,     /// Disable vertex blending
+    D3DVBF_1WEIGHTS = 1,     /// 2 matrix blending
+    D3DVBF_2WEIGHTS = 2,     /// 3 matrix blending
+    D3DVBF_3WEIGHTS = 3,     /// 4 matrix blending
+    D3DVBF_TWEENING = 255,   /// blending using D3DRS_TWEENFACTOR
+    D3DVBF_0WEIGHTS = 256,   /// one matrix is used with weight 1.0
     D3DVBF_FORCE_int = 0x7fffffff, // force 32-bit size enum
 }
 
 enum D3DTEXTURETRANSFORMFLAGS : int {
-    D3DTTFF_DISABLE         = 0,    // texture coordinates are passed directly
-    D3DTTFF_COUNT1          = 1,    // rasterizer should expect 1-D texture coords
-    D3DTTFF_COUNT2          = 2,    // rasterizer should expect 2-D texture coords
-    D3DTTFF_COUNT3          = 3,    // rasterizer should expect 3-D texture coords
-    D3DTTFF_COUNT4          = 4,    // rasterizer should expect 4-D texture coords
-    D3DTTFF_PROJECTED       = 256,  // texcoords to be divided by COUNTth element
+    D3DTTFF_DISABLE         = 0,    /// texture coordinates are passed directly
+    D3DTTFF_COUNT1          = 1,    /// rasterizer should expect 1-D texture coords
+    D3DTTFF_COUNT2          = 2,    /// rasterizer should expect 2-D texture coords
+    D3DTTFF_COUNT3          = 3,    /// rasterizer should expect 3-D texture coords
+    D3DTTFF_COUNT4          = 4,    /// rasterizer should expect 4-D texture coords
+    D3DTTFF_PROJECTED       = 256,  /// texcoords to be divided by COUNTth element
 }
 
 // Macros to set texture coordinate format bits in the FVF id
 
-enum D3DFVF_TEXTUREFORMAT2 = 0;         // Two floating point values
-enum D3DFVF_TEXTUREFORMAT1 = 3;         // One floating point value
-enum D3DFVF_TEXTUREFORMAT3 = 1;         // Three floating point values
-enum D3DFVF_TEXTUREFORMAT4 = 2;         // Four floating point values
+enum D3DFVF_TEXTUREFORMAT2 = 0;         /// Two floating point values
+enum D3DFVF_TEXTUREFORMAT1 = 3;         /// One floating point value
+enum D3DFVF_TEXTUREFORMAT3 = 1;         /// Three floating point values
+enum D3DFVF_TEXTUREFORMAT4 = 2;         /// Four floating point values
 
 enum D3DFVF_TEXCOORDSIZE3(uint CoordIndex) = (D3DFVF_TEXTUREFORMAT3 << (CoordIndex*2 + 16));
 enum D3DFVF_TEXCOORDSIZE2(uint CoordIndex) = (D3DFVF_TEXTUREFORMAT2);
@@ -620,7 +619,9 @@ enum D3DFVF_TEXCOORDSIZE1(uint CoordIndex) = (D3DFVF_TEXTUREFORMAT1 << (CoordInd
 
 //---------------------------------------------------------------------
 
-/* Direct3D9 Device types */
+/**
+ * Direct3D9 Device types
+ */
 enum D3DDEVTYPE : int {
     D3DDEVTYPE_HAL         = 1,
     D3DDEVTYPE_REF         = 2,
@@ -631,7 +632,9 @@ enum D3DDEVTYPE : int {
     D3DDEVTYPE_FORCE_int  = 0x7fffffff
 }
 
-/* Multi-Sample buffer types */
+/**
+ * Multi-Sample buffer types
+ */
 enum D3DMULTISAMPLE_TYPE : int {
     D3DMULTISAMPLE_NONE            =  0,
     D3DMULTISAMPLE_NONMASKABLE     =  1,
@@ -1279,23 +1282,204 @@ struct D3DCASP9 {
 */
 extern(Windows) IDirect3D9 Direct3DCreate9(uint SDKVersion);
 
-
+/**
+ * Applications use the methods of the IDirect3D9 interface to create Microsoft Direct3D objects and set up the environment.
+ * This interface includes methods for enumerating and retrieving capabilities of the device.
+ */
 @Guid!("81BDCBCA-64D4-426d-AE8D-AD0147F4275C")
 interface IDirect3D9 : IUnknown {
+@nogc nothrow:
+    /**
+     * Registers a pluggable software device. Software devices provide software rasterization enabling applications to access a
+     * variety of software rasterizers.
+     * Params:
+     *   pInitializeFunction = Pointer to the initialization function for the software device to be registered.
+     * Returns: If the method succeeds, the return value is D3D_OK. If the method fails, the return value can be one of the following:
+     * D3DERR_INVALIDCALL. The method call is invalid.
+     * For example, a method's parameter may have an invalid value: D3DERR_OUTOFVIDEOMEMORY.
+     */
     HRESULT RegisterSoftwareDevice(void* pInitializeFunction) pure;
+    /**
+     * Returns the number of adapters on the system.
+     * Returns: A UINT value that denotes the number of adapters on the system at the time this IDirect3D9 interface was instantiated.
+     */
     uint GetAdapterCount() pure;
-    HRESULT GetAdapterIdentifier(uint adapter, uint flags, ref D3DADAPTER_IDENTIFIER9 pIdentifier) pure;
+    /**
+     * Describes the physical display adapters present in the system when the IDirect3D9 interface was instantiated.
+     * Params:
+     *   adapter = Ordinal number that denotes the display adapter. D3DADAPTER_DEFAULT is always the primary display adapter.
+     * The minimum value for this parameter is 0, and the maximum value for this parameter is one less than the value returned
+     * by GetAdapterCount.
+     *   flags = Flags sets the WHQLLevel member of D3DADAPTER_IDENTIFIER9. Flags can be set to either 0 or D3DENUM_WHQL_LEVEL.
+     *   pIdentifier = Pointer to a D3DADAPTER_IDENTIFIER9 structure to be filled with information describing this adapter. If Adapter
+     * is greater than or equal to the number of adapters in the system, this structure will be zeroed.
+     * Returns: If the method succeeds, the return value is D3D_OK. D3DERR_INVALIDCALL is returned if Adapter is out of range, if Flags
+     * contains unrecognized parameters, or if pIdentifier is NULL or points to unwritable memory.
+     */
+    HRESULT GetAdapterIdentifier(uint adapter, uint flags, D3DADAPTER_IDENTIFIER9* pIdentifier) pure;
+    /**
+     * Returns the number of display modes available on this adapter.
+     * Params:
+     *   adapter = Ordinal number that denotes the display adapter. D3DADAPTER_DEFAULT is always the primary display adapter.
+     *   format = Identifies the format of the surface type using D3DFORMAT. Use EnumAdapterModes to see the valid formats.
+     * Returns: This method returns the number of display modes on this adapter or zero if Adapter is greater than or equal to
+     * the number of adapters on the system.
+     */
     uint GetAdapterModeCount(uint adapter, D3DFORMAT format) pure;
-    HRESULT EnumAdapterModes(uint adapter, D3DFORMAT format, uint mode, ref D3DDISPLAYMODE pMode) pure;
-    HRESULT GetAdapterDisplayMode(uint adapter, ref D3DDISPLAYMODE pMode) pure;
-    HRESULT CheckDeviceType(uint adapter, D3DDEVTYPE devType, D3DFORMAT adapterFormat, D3DFORMAT backbufferFormat, bool bWindowed) pure;
-    HRESULT CheckDeviceFormat(uint adapter, D3DDEVTYPE devType, D3DFORMAT adapterFormat, int usage, D3DRESOURCETYPE rType, D3DFORMAT checkFormat) pure;
-    HRESULT CheckDeviceMultiSampleType(uint adapter, D3DDEVTYPE devType, D3DFORMAT surfaceFormat, bool bWindowed, D3DMULTISAMPLE_TYPE multisampleType, int* pQualityLevels) pure;
-    HRESULT CheckDepthStencilMatch(uint adapter, D3DDEVTYPE devType, D3DFORMAT adapterFormat, D3DFORMAT rendertargetFormat, D3DFORMAT depthStencilFormat) pure;
-    HRESULT CheckDeviceFormatConversion(uint adapter, D3DDEVTYPE devType, D3DFORMAT surfaceFormat, D3DFORMAT targetFormat) pure;
+    /**
+     * Queries the device to determine whether the specified adapter supports the requested format and display mode. This method
+     * could be used in a loop to enumerate all the available adapter modes.
+     * Params:
+     *   adapter = Ordinal number denoting the display adapter to enumerate. D3DADAPTER_DEFAULT is always the primary display
+     * adapter. This method returns D3DERR_INVALIDCALL when this value equals or exceeds the number of display adapters in the system.
+     *   format = Allowable pixel formats. See Remarks.
+     *   mode = Represents the display-mode index which is an unsigned integer between zero and the value returned by
+     * GetAdapterModeCount minus one.
+     *   pMode = A pointer to the available display mode of type D3DDISPLAYMODE.
+     * Returns: If the device can be used on this adapter, D3D_OK is returned.
+     * If the Adapter equals or exceeds the number of display adapters in the system, D3DERR_INVALIDCALL is returned.
+     * If either surface format is not supported or if hardware acceleration is not available for the specified formats,
+     * D3DERR_NOTAVAILABLE is returned.
+     */
+    HRESULT EnumAdapterModes(uint adapter, D3DFORMAT format, uint mode,  D3DDISPLAYMODE* pMode) pure;
+    /**
+     * Retrieves the current display mode of the adapter.
+     * Params:
+     *   adapter = Ordinal number that denotes the display adapter to query. D3DADAPTER_DEFAULT is always the primary display
+     * adapter.
+     *   pMode = Pointer to a D3DDISPLAYMODE structure, to be filled with information describing the current adapter's mode.
+     * Returns: If the method succeeds, the return value is D3D_OK. If Adapter is out of range or pMode is invalid, this method returns
+     * D3DERR_INVALIDCALL.
+     */
+    HRESULT GetAdapterDisplayMode(uint adapter, D3DDISPLAYMODE* pMode) pure;
+    /**
+     * Verifies whether a hardware accelerated device type can be used on this adapter.
+     * Params:
+     *   adapter = Ordinal number denoting the display adapter to enumerate. D3DADAPTER_DEFAULT is always the primary display adapter.
+     * This method returns D3DERR_INVALIDCALL when this value equals or exceeds the number of display adapters in the system.
+     *   devType = Member of the D3DDEVTYPE enumerated type, indicating the device type to check.
+     *   adapterFormat = Member of the D3DFORMAT enumerated type, indicating the format of the adapter display mode for which the device
+     * type is to be checked. For example, some devices will operate only in 16-bits-per-pixel modes.
+     *   backbufferFormat = Back buffer format. For more information about formats, see D3DFORMAT. This value must be one of the
+     * render-target formats. You can use GetAdapterDisplayMode to obtain the current format. For windowed applications, the back buffer
+     * format does not need to match the display mode format if the hardware supports color conversion. The set of possible back buffer
+     * formats is constrained, but the runtime will allow any valid back buffer format to be presented to any desktop format. There is
+     * the additional requirement that the device be operable in the desktop because devices typically do not operate in 8 bits per pixel
+     * modes. Full-screen applications cannot do color conversion. D3DFMT_UNKNOWN is allowed for windowed mode.
+     *   bWindowed = Value indicating whether the device type will be used in full-screen or windowed mode. If set to TRUE, the query is
+     * performed for windowed applications; otherwise, this value should be set FALSE.
+     * Returns: If the device can be used on this adapter, D3D_OK is returned. D3DERR_INVALIDCALL is returned if Adapter equals or exceeds
+     * the number of display adapters in the system. D3DERR_INVALIDCALL is also returned if CheckDeviceType specified a device that does
+     * not exist. D3DERR_NOTAVAILABLE is returned if the requested back buffer format is not supported, or if hardware acceleration is not
+     * available for the specified formats.
+     */
+    HRESULT CheckDeviceType(uint adapter, D3DDEVTYPE devType, D3DFORMAT adapterFormat, D3DFORMAT backbufferFormat,
+            bool bWindowed) pure;
+    /**
+     * Determines whether a surface format is available as a specified resource type and can be used as a texture, depth-stencil buffer,
+     * or render target, or any combination of the three, on a device representing this adapter.
+     * Params:
+     *   adapter = Ordinal number denoting the display adapter to query. D3DADAPTER_DEFAULT is always the primary display adapter. This
+     * method returns D3DERR_INVALIDCALL when this value equals or exceeds the number of display adapters in the system.
+     *   devType = Member of the D3DDEVTYPE enumerated type, identifying the device type.
+     *   adapterFormat = Member of the D3DFORMAT enumerated type, identifying the format of the display mode into which the adapter will
+     * be placed.
+     *   usage = Requested usage options for the surface. Usage options are any combination of D3DUSAGE and D3DUSAGE_QUERY constants (only
+     * a subset of the D3DUSAGE constants are valid for CheckDeviceFormat; see the table on the D3DUSAGE page).
+     *   rType = Resource type requested for use with the queried format. Member of D3DRESOURCETYPE.
+     *   checkFormat = Format of the surfaces which may be used, as defined by Usage. Member of D3DFORMAT.
+     * Returns: If the format is compatible with the specified device for the requested usage, this method returns D3D_OK.
+     * D3DERR_INVALIDCALL is returned if Adapter equals or exceeds the number of display adapters in the system, or if DeviceType is
+     * unsupported. D3DERR_NOTAVAILABLE is returned if the format is not acceptable to the device for this usage.
+     */
+    HRESULT CheckDeviceFormat(uint adapter, D3DDEVTYPE devType, D3DFORMAT adapterFormat, int usage,
+            D3DRESOURCETYPE rType, D3DFORMAT checkFormat) pure;
+    /**
+     * Determines if a multisampling technique is available on this device.
+     * Params:
+     *   adapter = Ordinal number denoting the display adapter to query. D3DADAPTER_DEFAULT is always the primary display adapter. This
+     * method returns FALSE when this value equals or exceeds the number of display adapters in the system. See Remarks.
+     *   devType = Member of the D3DDEVTYPE enumerated type, identifying the device type.
+     *   surfaceFormat = Member of the D3DFORMAT enumerated type that specifies the format of the surface to be multisampled. For more
+     * information, see Remarks.
+     *   bWindowed = bool value. Specify TRUE to inquire about windowed multisampling, and specify FALSE to inquire about full-screen
+     * multisampling.
+     *   multiSampleType = Member of the D3DMULTISAMPLE_TYPE enumerated type, identifying the multisampling technique to test.
+     *   pQualityLevels = pQualityLevels returns the number of device-specific sampling variations available with the given sample type.
+     * For example, if the returned value is 3, then quality levels 0, 1 and 2 can be used when creating resources with the given sample
+     * count. The meanings of these quality levels are defined by the device manufacturer and cannot be queried through D3D. For example,
+     * for a particular device different quality levels at a fixed sample count might refer to different spatial layouts of the sample
+     * locations or different methods of resolving. This can be NULL if it is not necessary to return the quality levels.
+     * Returns: If the device can perform the specified multisampling method, this method returns D3D_OK. D3DERR_INVALIDCALL is returned
+     * if the Adapter or MultiSampleType parameters are invalid. This method returns D3DERR_NOTAVAILABLE if the queried multisampling
+     * technique is not supported by this device. D3DERR_INVALIDDEVICE is returned if DeviceType does not apply to this adapter.
+     */
+    HRESULT CheckDeviceMultiSampleType(uint adapter, D3DDEVTYPE devType, D3DFORMAT surfaceFormat, bool bWindowed,
+            D3DMULTISAMPLE_TYPE multiSampleType, int* pQualityLevels) pure;
+    /**
+     * Determines whether a depth-stencil format is compatible with a render-target format in a particular display mode.
+     * Params:
+     *   adapter = Ordinal number denoting the display adapter to query. D3DADAPTER_DEFAULT is always the primary display adapter.
+     *   devType = Member of the D3DDEVTYPE enumerated type, identifying the device type.
+     *   adapterFormat = Member of the D3DFORMAT enumerated type, identifying the format of the display mode into which the adapter will
+     * be placed.
+     *   renderTargetFormat = Member of the D3DFORMAT enumerated type, identifying the format of the render-target surface to be tested.
+     *   depthStencilFormat = Member of the D3DFORMAT enumerated type, identifying the format of the depth-stencil surface to be tested.
+     * Returns: If the depth-stencil format is compatible with the render-target format in the display mode, this method returns D3D_OK.
+     * D3DERR_INVALIDCALL can be returned if one or more of the parameters is invalid. If a depth-stencil format is not compatible with
+     * the render target in the display mode, then this method returns D3DERR_NOTAVAILABLE.
+     */
+    HRESULT CheckDepthStencilMatch(uint adapter, D3DDEVTYPE devType, D3DFORMAT adapterFormat,
+            D3DFORMAT renderTargetFormat, D3DFORMAT depthStencilFormat) pure;
+    /**
+     * Tests the device to see if it supports conversion from one display format to another.
+     * Params:
+     *   adapter = Display adapter ordinal number. D3DADAPTER_DEFAULT is always the primary display adapter. This method returns
+     * D3DERR_INVALIDCALL when this value equals or exceeds the number of display adapters in the system.
+     *   devType = Device type. Member of the D3DDEVTYPE enumerated type.
+     *   surfaceFormat = Source adapter format. Member of the D3DFORMAT enumerated type.
+     *   targetFormat = Target adapter format. Member of the D3DFORMAT enumerated type.
+     * Returns: If the method succeeds, the return value is D3D_OK. If the method fails, the return value is D3DERR_INVALIDCALL. The
+     * method will return D3DERR_NOTAVAILABLE when the hardware does not support conversion between the two formats.
+     */
+    HRESULT CheckDeviceFormatConversion(uint adapter, D3DDEVTYPE devType, D3DFORMAT surfaceFormat,
+            D3DFORMAT targetFormat) pure;
+    /**
+     * Retrieves device-specific information about a device.
+     * Params:
+     *   adapter = Ordinal number that denotes the display adapter. D3DADAPTER_DEFAULT is always the primary display adapter.
+     *   devType = Member of the D3DDEVTYPE enumerated type. Denotes the device type.
+     *   pCaps = Pointer to a D3DCAPS9 structure to be filled with information describing the capabilities of the device.
+     * Returns: If the method succeeds, the return value is D3D_OK. If the method fails, the return value can be one of the following:
+     * D3DERR_INVALIDCALL, D3DERR_INVALIDDEVICE, D3DERR_OUTOFVIDEOMEMORY, and D3DERR_NOTAVAILABLE.
+     */
     HRESULT GetDeviceCaps(uint adapter, D3DDEVTYPE devType, void* pCaps) pure;
+    /**
+     * Returns the handle of the monitor associated with the Direct3D object.
+     * Params:
+     *   adapter = Ordinal number that denotes the display adapter. D3DADAPTER_DEFAULT is always the primary display adapter.
+     * Returns: Handle of the monitor associated with the Direct3D object.
+     */
     void* GetAdapterMonitor(uint adapter) pure;
-    HRESULT CreateDevice(uint adapter, D3DDEVTYPE devType, void* hFocusWindow, int behaviourFlags, D3DPRESENT_PARAMETERS* pPresentationParameters, ref IDirect3DDevice9 ppReturnedDeviceInterface) pure;
+    /**
+     * Creates a device to represent the display adapter.
+     * Params:
+     *   adapter = Ordinal number that denotes the display adapter. D3DADAPTER_DEFAULT is always the primary display adapter.
+     *   devType = Member of the D3DDEVTYPE enumerated type that denotes the desired device type. If the desired device type is not
+     * available, the method will fail.
+     *   hFocusWindow = The focus window alerts Direct3D when an application switches from foreground mode to background mode. See Remarks.
+     * For full-screen mode, the window specified must be a top-level window. For windowed mode, this parameter may be NULL only if the
+     * hDeviceWindow member of pPresentationParameters is set to a valid, non-NULL value.
+     *   behaviourFlags = Combination of one or more options that control device creation. For more information, see D3DCREATE.
+     *   pPresentationParameters = Pointer to a D3DPRESENT_PARAMETERS structure, describing the presentation parameters for the device to
+     * be created. If BehaviorFlags specifies D3DCREATE_ADAPTERGROUP_DEVICE, pPresentationParameters is an array. Regardless of the number
+     * of heads that exist, only one depth/stencil surface is automatically created.
+     *   ppReturnedDeviceInterface = Address of a pointer to the returned IDirect3DDevice9 interface, which represents the created device.
+     * Returns: If the method succeeds, the return value is D3D_OK. If the method fails, the return value can be one of the following:
+     * D3DERR_DEVICELOST, D3DERR_INVALIDCALL, D3DERR_NOTAVAILABLE, D3DERR_OUTOFVIDEOMEMORY.
+     */
+    HRESULT CreateDevice(uint adapter, D3DDEVTYPE devType, void* hFocusWindow, int behaviourFlags,
+            D3DPRESENT_PARAMETERS* pPresentationParameters, IDirect3DDevice9* ppReturnedDeviceInterface) pure;
 }
 alias LPDIRECT3D9 = IDirect3D9;
 alias PDIRECT3D9 = IDirect3D9;
@@ -1303,9 +1487,10 @@ alias PDIRECT3D9 = IDirect3D9;
 
 @Guid!("D0223B96-BF7A-43fd-92BD-A43B0D82B9EB")
 interface IDirect3DDevice9 : IUnknown {
+@nogc nothrow:
     HRESULT TestCooperativeLevel() pure;
     uint GetAvailableTextureMem() pure;
     HRESULT EvictManagedResources() pure;
-    HRESULT GetDirect3D(ref IDirect3D9 ppD3D9) pure;
-    HRESULT GetDeviceCaps(ref D3DCAPS9 pCaps) pure;
+    HRESULT GetDirect3D(IDirect3D9* ppD3D9) pure;
+    HRESULT GetDeviceCaps(D3DCAPS9* pCaps) pure;
 }
